@@ -126,7 +126,8 @@ fun ArtworkImage(
     store: Store,
     kind: String,
     modifier: Modifier = Modifier,
-    contentScale: ContentScale = ContentScale.Crop
+    contentScale: ContentScale = ContentScale.Crop,
+    cardShape: RoundedCornerShape? = null
 ) {
     val context = LocalContext.current
     val uri = store.artworkUri(app.pkg, kind)
@@ -139,12 +140,42 @@ fun ArtworkImage(
             ArtworkBitmapCache.load(context, uri, decodeSize)
         }
     }
-    Image(
-        bitmap ?: app.icon,
-        contentDescription = app.name,
-        modifier = modifier,
-        contentScale = contentScale
-    )
+    val source = bitmap ?: app.icon
+    if (cardShape == null) {
+        Image(
+            source,
+            contentDescription = app.name,
+            modifier = modifier,
+            contentScale = contentScale
+        )
+    } else {
+        val imageRatio = source.width.toFloat() / source.height.toFloat()
+        Box(modifier.clip(cardShape)) {
+            if (imageRatio <= 0.90f) {
+                // Portrait artwork: fill the card edge-to-edge without internal padding.
+                Image(
+                    source,
+                    contentDescription = app.name,
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Crop
+                )
+            } else {
+                // Wide/square artwork: blurred crop fills the frame; clean artwork stays centered.
+                Image(
+                    source,
+                    contentDescription = null,
+                    modifier = Modifier.fillMaxSize().blur(16.dp).alpha(0.82f),
+                    contentScale = ContentScale.Crop
+                )
+                Image(
+                    source,
+                    contentDescription = app.name,
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Fit
+                )
+            }
+        }
+    }
 }
 
 // Gamepad A/Enter attiva i controlli; il focus DPAD è gestito dal sistema Compose.
@@ -244,8 +275,14 @@ fun GameCard(
                     .clip(RoundedCornerShape(13.dp))
             )
         } else if (cardArtworkUri != null) {
-            ArtworkImage(app, store, cardArtworkKind, Modifier.fillMaxSize(), ContentScale.Fit)
-            Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.12f)))
+            ArtworkImage(
+                app,
+                store,
+                cardArtworkKind,
+                Modifier.fillMaxSize(),
+                ContentScale.Crop,
+                cardShape = shape
+            )
         } else {
             Box(Modifier.fillMaxSize().background(Deck.PanelLight))
             Image(
