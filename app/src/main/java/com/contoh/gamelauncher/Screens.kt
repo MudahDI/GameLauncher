@@ -256,7 +256,7 @@ fun GameCard(
                 contentScale = ContentScale.Fit
             )
         }
-        if (showTitle) {
+        if (showTitle || (cardArtworkUri == null && !plainIcon)) {
             Box(
                 Modifier
                     .align(if (plainIcon) Alignment.BottomCenter else Alignment.BottomStart)
