@@ -212,6 +212,7 @@ fun GameCard(
                 if (plainIcon) Modifier.width(width).height(82.dp)
                 else Modifier.size(width, width * 4f / 3f).clip(shape)
                     .background(Deck.Panel)
+                    .border(1.dp, Color.White.copy(alpha = 0.08f), shape)
             )
             .scale(scale)
             // Home gamepad navigation is centralized in LauncherApp.
@@ -243,36 +244,19 @@ fun GameCard(
                     .clip(RoundedCornerShape(13.dp))
             )
         } else if (cardArtworkUri != null) {
-            ArtworkImage(app, store, cardArtworkKind, Modifier.fillMaxSize(), ContentScale.Crop)
+            ArtworkImage(app, store, cardArtworkKind, Modifier.fillMaxSize(), ContentScale.Fit)
             Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.12f)))
         } else {
-            if (blurIconBackground) {
-                Image(
-                    displayIcon,
-                    null,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize().scale(1.04f).alpha(0.58f)
-                )
-                Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.24f)))
-            } else {
-                Image(
-                    app.icon,
-                    null,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize().alpha(0.48f)
-                )
-                Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.4f)))
-            }
+            Box(Modifier.fillMaxSize().background(Deck.PanelLight))
             Image(
                 displayIcon,
                 app.name,
-                Modifier
-                    .align(Alignment.Center)
-                    .size(width * 0.55f)
+                Modifier.align(Alignment.Center).size(width * 0.55f)
                     .clip(RoundedCornerShape(14.dp)),
+                contentScale = ContentScale.Fit
             )
         }
-        if (showTitle) {
+        if (showTitle || (cardArtworkUri == null && !plainIcon)) {
             Box(
                 Modifier
                     .align(if (plainIcon) Alignment.BottomCenter else Alignment.BottomStart)
@@ -501,9 +485,9 @@ fun HeroPanel(
             )
             Box(Modifier.fillMaxSize().background(
                 Brush.horizontalGradient(
-                    0f to Color.Black.copy(alpha = 0.88f),
-                    0.48f to Color.Black.copy(alpha = 0.54f),
-                    0.78f to Color.Black.copy(alpha = 0.12f),
+                    0f to Color.Black.copy(alpha = 0.92f),
+                    0.52f to Color.Black.copy(alpha = 0.66f),
+                    0.82f to Color.Black.copy(alpha = 0.20f),
                     1f to Color.Transparent
                 )
             ))
@@ -519,10 +503,16 @@ fun HeroPanel(
                 Spacer(Modifier.height(5.dp))
                 Text(focused.name, color = Color.White, fontSize = if (compact) 19.sp else 25.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(if (focused.pkg in store.recent) tx("Terakhir dimainkan", "Recently played") else tx("Siap dimainkan", "Ready to play"), color = Color.White.copy(alpha = 0.76f), fontSize = 11.sp)
-                if (store.description(focused.pkg).isNotBlank() && !compact) {
-                    Spacer(Modifier.height(4.dp))
-                    Text(store.description(focused.pkg), color = Color.White.copy(alpha = 0.84f), fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                }
+                Spacer(Modifier.height(4.dp))
+                val heroDescription = store.description(focused.pkg)
+                Text(
+                    heroDescription.ifBlank {
+                        tx("Waktu bermain: ", "Playtime: ") + formatPlaytime(store.playtimeMs[focused.pkg] ?: 0L) +
+                            " • " + if (focused.pkg in store.recent) tx("Terakhir dimainkan", "Recently played") else tx("Belum dimainkan", "Not played yet")
+                    },
+                    color = Color.White.copy(alpha = 0.88f), fontSize = 11.sp,
+                    maxLines = 2, overflow = TextOverflow.Ellipsis
+                )
                 Spacer(Modifier.height(9.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     PlayButton(tx("▶  MAINKAN", "▶  PLAY"), compact = true, focused = focusedActionIndex == 0) { onPlay(focused) }
@@ -546,12 +536,19 @@ fun HeroPanel(
                 contentScale = ContentScale.Crop
             )
             Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.24f)))
+            Box(Modifier.fillMaxSize().background(
+                Brush.horizontalGradient(
+                    0f to Color.Black.copy(alpha = 0.84f),
+                    0.58f to Color.Black.copy(alpha = 0.48f),
+                    1f to Color.Transparent
+                )
+            ))
             Box(
                 Modifier.fillMaxSize().background(
                     Brush.verticalGradient(
                         0.0f to Color.Black.copy(alpha = 0.08f),
-                        0.38f to Color.Transparent,
-                        1.0f to Color.Black.copy(alpha = 0.88f)
+                        0.38f to Color.Black.copy(alpha = 0.16f),
+                        1.0f to Color.Black.copy(alpha = 0.92f)
                     )
                 )
             )
@@ -587,16 +584,16 @@ fun HeroPanel(
                     color = Color.White.copy(alpha = 0.72f),
                     fontSize = 11.sp
                 )
-                if (store.description(focused.pkg).isNotBlank() && !compact) {
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        store.description(focused.pkg),
-                        color = Color.White.copy(alpha = 0.84f),
-                        fontSize = 11.sp,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
+                Spacer(Modifier.height(4.dp))
+                val heroDescription = store.description(focused.pkg)
+                Text(
+                    heroDescription.ifBlank {
+                        tx("Waktu bermain: ", "Playtime: ") + formatPlaytime(store.playtimeMs[focused.pkg] ?: 0L) +
+                            " • " + if (focused.pkg in store.recent) tx("Terakhir dimainkan", "Recently played") else tx("Belum dimainkan", "Not played yet")
+                    },
+                    color = Color.White.copy(alpha = 0.90f), fontSize = 11.sp,
+                    maxLines = 2, overflow = TextOverflow.Ellipsis
+                )
                 Spacer(Modifier.height(9.dp))
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -623,14 +620,18 @@ private fun AppStrip(apps: List<AppItem>, onPlay: (AppItem) -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             items(apps, key = { it.pkg }) { app ->
-                Box(
-                    Modifier.width(124.dp).height(88.dp)
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(Deck.PanelLight)
-                        .clickable { onPlay(app) },
-                    contentAlignment = Alignment.Center
+                Column(
+                    Modifier.size(76.dp).clip(RoundedCornerShape(12.dp))
+                        .background(Deck.Panel)
+                        .border(1.dp, Color.White.copy(alpha = 0.08f), RoundedCornerShape(12.dp))
+                        .clickable { onPlay(app) }
+                        .padding(horizontal = 5.dp, vertical = 6.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
                 ) {
-                    Image(app.icon, contentDescription = app.name, modifier = Modifier.size(54.dp), contentScale = ContentScale.Fit)
+                    Image(app.icon, contentDescription = app.name, modifier = Modifier.size(36.dp), contentScale = ContentScale.Fit)
+                    Spacer(Modifier.height(4.dp))
+                    Text(app.name, color = Deck.Text, fontSize = 9.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
                 }
             }
         }

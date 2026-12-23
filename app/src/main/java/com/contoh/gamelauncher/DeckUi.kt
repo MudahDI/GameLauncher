@@ -142,21 +142,23 @@ fun HeaderBar(onHistory: () -> Unit, onRotate: () -> Unit, isLandscape: Boolean,
         Spacer(Modifier.width(8.dp))
         Text(tx("Launcher", "Launcher"), color = Deck.Text, fontSize = 15.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.1.sp)
         Spacer(Modifier.weight(1f))
-        if (battery >= 0) {
-            Text("$battery%", color = Deck.TextDim, fontSize = 12.sp)
-            Spacer(Modifier.width(12.dp))
+        if (isLandscape) {
+            if (battery >= 0) {
+                Text("$battery%", color = Deck.TextDim, fontSize = 12.sp)
+                Spacer(Modifier.width(12.dp))
+            }
+            Text(clock, color = Deck.Text, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+            Spacer(Modifier.width(9.dp))
         }
-        Text(clock, color = Deck.Text, fontSize = 13.sp, fontWeight = FontWeight.Medium)
-        Spacer(Modifier.width(9.dp))
-        Box(Modifier.size(32.dp).clip(RoundedCornerShape(9.dp)).background(Deck.Panel).clickable(onClick = onHistory), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(34.dp).clip(RoundedCornerShape(9.dp)).background(Deck.Panel).clickable(onClick = onHistory), contentAlignment = Alignment.Center) {
             HeaderGlyph("history", Deck.Accent)
         }
-        Spacer(Modifier.width(8.dp))
-        Box(Modifier.size(36.dp).clip(RoundedCornerShape(9.dp)).background(Deck.Panel).clickable(onClick = onRotate), contentAlignment = Alignment.Center) {
+        Spacer(Modifier.width(7.dp))
+        Box(Modifier.size(34.dp).clip(RoundedCornerShape(9.dp)).background(Deck.Panel).clickable(onClick = onRotate), contentAlignment = Alignment.Center) {
             HeaderGlyph("rotate", Deck.Accent, isLandscape)
         }
-        Spacer(Modifier.width(8.dp))
-        Box(Modifier.size(36.dp).clip(RoundedCornerShape(9.dp)).background(Deck.Panel).clickable(onClick = onSettings), contentAlignment = Alignment.Center) {
+        Spacer(Modifier.width(7.dp))
+        Box(Modifier.size(34.dp).clip(RoundedCornerShape(9.dp)).background(Deck.Panel).clickable(onClick = onSettings), contentAlignment = Alignment.Center) {
             HeaderGlyph("settings", Deck.Accent)
         }
     }
@@ -223,35 +225,18 @@ fun SideNavigation(
         Modifier.width(gutterWidth + 68.dp).fillMaxHeight()
             .background(Deck.Bg.copy(alpha = 0.98f))
     ) {
-        if (gutterWidth > 18.dp && verticalText.isNotBlank()) {
-            Box(
-                Modifier.width(gutterWidth).fillMaxHeight(),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    verticalText.trim(),
-                    modifier = Modifier.graphicsLayer { rotationZ = -90f },
-                    color = Deck.TextDim.copy(alpha = 0.72f),
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 2.sp,
-                    maxLines = 1,
-                    softWrap = false
-                )
-            }
-        }
         Column(
             Modifier.align(Alignment.CenterEnd)
                 .windowInsetsPadding(WindowInsets.displayCutout)
                 .width(68.dp).fillMaxHeight()
                 .padding(horizontal = 6.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(7.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             items.forEach { (index, symbol, label) ->
                 val active = selected == index
                 Column(
-                    Modifier.fillMaxWidth().height(66.dp)
+                    Modifier.fillMaxWidth().height(60.dp)
                         .clip(RoundedCornerShape(12.dp))
                         .then(if (focusedIndex == index) Modifier.border(2.dp, Deck.Accent, RoundedCornerShape(12.dp)) else Modifier)
                         .clickable { onSelect(index) }
@@ -390,14 +375,14 @@ fun PlayButton(
         Modifier
             .height(if (compact) 38.dp else 44.dp)
             .clip(RoundedCornerShape(6.dp))
-            .background(Brush.horizontalGradient(listOf(Deck.Accent, Deck.Accent.copy(alpha = 0.82f))))
+            .background(Color.White)
             .gamepadAction(focused, onClick)
             .padding(horizontal = if (compact) 14.dp else 28.dp),
         contentAlignment = Alignment.Center
     ) {
         Text(
             text,
-            color = Color.White,
+            color = Color(0xFF111820),
             fontSize = if (compact) 12.sp else 15.sp,
             fontWeight = FontWeight.SemiBold,
             letterSpacing = if (compact) 0.5.sp else 1.sp
@@ -411,7 +396,8 @@ fun DeckButton(label: String, compact: Boolean = false, focused: Boolean = false
         Modifier
             .size(if (compact) 38.dp else 44.dp)
             .clip(RoundedCornerShape(6.dp))
-            .background(Deck.Accent.copy(alpha = 0.18f))
+            .background(Color.Black.copy(alpha = 0.42f))
+            .border(1.dp, Color.White.copy(alpha = 0.20f), RoundedCornerShape(6.dp))
             .gamepadAction(focused, onClick),
         contentAlignment = Alignment.Center
     ) {
