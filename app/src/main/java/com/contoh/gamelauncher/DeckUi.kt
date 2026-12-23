@@ -225,23 +225,6 @@ fun SideNavigation(
         Modifier.width(gutterWidth + 68.dp).fillMaxHeight()
             .background(Deck.Bg.copy(alpha = 0.98f))
     ) {
-        if (gutterWidth > 18.dp && verticalText.isNotBlank()) {
-            Box(
-                Modifier.width(gutterWidth).fillMaxHeight(),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    verticalText.trim(),
-                    modifier = Modifier.graphicsLayer { rotationZ = -90f },
-                    color = Deck.TextDim.copy(alpha = 0.72f),
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 2.sp,
-                    maxLines = 1,
-                    softWrap = false
-                )
-            }
-        }
         Column(
             Modifier.align(Alignment.CenterEnd)
                 .windowInsetsPadding(WindowInsets.displayCutout)
